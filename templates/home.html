@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Trang chủ - Milk Tea Shop{% endblock %}
+
+{% block content %}
+
+<div class="p-5 mb-4 rounded-3 text-center text-white" style="background-color:#a9746e;">
+    <h1 class="display-6 fw-bold">Chào mừng đến với Milk Tea Shop</h1>
+    <p class="lead mb-0">Trà sữa thơm ngon - Giao hàng nhanh chóng</p>
+</div>
+
+<form method="GET" action="{{ url_for('user.home') }}" class="row g-2 mb-4">
+    <div class="col-md-6">
+        <input type="text" name="q" value="{{ keyword }}" class="form-control"
+               placeholder="Tìm kiếm sản phẩm...">
+    </div>
+    <div class="col-md-4">
+        <select name="category" class="form-select" onchange="this.form.submit()">
+            <option value="">Tất cả danh mục</option>
+            {% for cat in categories %}
+                <option value="{{ cat.category_id }}"
+                    {% if selected_category == cat.category_id %}selected{% endif %}>
+                    {{ cat.category_name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-secondary w-100">
+            <i class="bi bi-search"></i> Tìm
+        </button>
+    </div>
+</form>
+
+<div class="row g-4">
+    {% for product in products %}
+    <div class="col-sm-6 col-md-4 col-lg-3">
+        <div class="card h-100 shadow-sm product-card">
+            <img src="{{ url_for('static', filename='images/' + (product.image_url or 'no-image.png')) }}"
+                 class="card-img-top" alt="{{ product.product_name }}"
+                 style="height:180px; object-fit:cover;">
+            <div class="card-body d-flex flex-column">
+                <h6 class="card-title">{{ product.product_name }}</h6>
+                <p class="card-text text-muted small flex-grow-1">{{ product.description }}</p>
+                <p class="fw-bold text-danger mb-2">{{ "{:,.0f}".format(product.price) }} đ</p>
+
+                {% if current_user.is_authenticated and not current_user.is_admin %}
+                <form method="POST" action="{{ url_for('user.add_to_cart', product_id=product.product_id) }}">
+                    <div class="input-group input-group-sm mb-2">
+                        <span class="input-group-text">SL</span>
+                        <input type="number" name="quantity" value="1" min="1" class="form-control">
+                    </div>
+                    <input type="text" name="note" class="form-control form-control-sm mb-2"
+                           placeholder="Ghi chú (ít đường, nhiều đá...)">
+                    <button type="submit" class="btn btn-sm w-100" style="background-color:#6f4e37; color:#fff;">
+                        <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                    </button>
+                </form>
+                {% elif current_user.is_authenticated and current_user.is_admin %}
+                <span class="badge bg-secondary w-100 py-2">Tài khoản admin</span>
+                {% else %}
+                <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-outline-secondary w-100">
+                    Đăng nhập để mua
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <p class="text-center text-muted">Không có sản phẩm nào.</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

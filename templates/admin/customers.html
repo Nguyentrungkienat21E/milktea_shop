@@ -1,0 +1,28 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Quản lý khách hàng - Admin{% endblock %}
+
+{% block admin_content %}
+<h3 class="mb-4" style="color:#6f4e37;"><i class="bi bi-people"></i> Quản lý khách hàng</h3>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr><th>#</th><th>Tên đăng nhập</th><th>Họ tên</th><th>Email</th><th>SĐT</th><th>Ngày tạo</th></tr>
+        </thead>
+        <tbody>
+            {% for c in customers %}
+            <tr>
+                <td>{{ c.user_id }}</td>
+                <td>{{ c.username }}</td>
+                <td>{{ c.full_name or "-" }}</td>
+                <td>{{ c.email or "-" }}</td>
+                <td>{{ c.phone or "-" }}</td>
+                <td>{{ c.created_at.strftime('%d/%m/%Y') if c.created_at else "-" }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center text-muted">Chưa có khách hàng nào.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

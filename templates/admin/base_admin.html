@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <div class="list-group shadow-sm">
+            <a href="{{ url_for('admin.dashboard') }}"
+               class="list-group-item list-group-item-action {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                <i class="bi bi-speedometer2"></i> Thống kê
+            </a>
+            <a href="{{ url_for('admin.products') }}"
+               class="list-group-item list-group-item-action {% if request.endpoint == 'admin.products' %}active{% endif %}">
+                <i class="bi bi-cup-straw"></i> Quản lý sản phẩm
+            </a>
+            <a href="{{ url_for('admin.orders') }}"
+               class="list-group-item list-group-item-action {% if request.endpoint in ['admin.orders','admin.order_detail'] %}active{% endif %}">
+                <i class="bi bi-receipt"></i> Quản lý đơn hàng
+            </a>
+            <a href="{{ url_for('admin.customers') }}"
+               class="list-group-item list-group-item-action {% if request.endpoint == 'admin.customers' %}active{% endif %}">
+                <i class="bi bi-people"></i> Quản lý khách hàng
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-9">
+        {% block admin_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

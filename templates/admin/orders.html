@@ -1,0 +1,52 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Quản lý đơn hàng - Admin{% endblock %}
+
+{% block admin_content %}
+<h3 class="mb-4" style="color:#6f4e37;"><i class="bi bi-receipt"></i> Quản lý đơn hàng</h3>
+
+<form method="GET" class="mb-3" style="max-width:250px;">
+    <select name="status" class="form-select" onchange="this.form.submit()">
+        <option value="">Tất cả trạng thái</option>
+        <option value="pending" {% if status_filter=='pending' %}selected{% endif %}>Chờ xác nhận</option>
+        <option value="confirmed" {% if status_filter=='confirmed' %}selected{% endif %}>Đã xác nhận</option>
+        <option value="shipping" {% if status_filter=='shipping' %}selected{% endif %}>Đang giao</option>
+        <option value="completed" {% if status_filter=='completed' %}selected{% endif %}>Hoàn thành</option>
+        <option value="cancelled" {% if status_filter=='cancelled' %}selected{% endif %}>Đã hủy</option>
+    </select>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr><th>#</th><th>Khách hàng</th><th>Tổng tiền</th><th>Trạng thái</th><th>Ngày đặt</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for o in orders %}
+            <tr>
+                <td>{{ o.order_id }}</td>
+                <td>{{ o.user.full_name or o.user.username }}</td>
+                <td>{{ "{:,.0f}".format(o.total_amount) }} đ</td>
+                <td>
+                    <span class="badge
+                        {% if o.status == 'pending' %}bg-warning text-dark
+                        {% elif o.status == 'confirmed' %}bg-info text-dark
+                        {% elif o.status == 'shipping' %}bg-primary
+                        {% elif o.status == 'completed' %}bg-success
+                        {% else %}bg-secondary{% endif %}">
+                        {{ o.status_label }}
+                    </span>
+                </td>
+                <td>{{ o.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>
+                    <a href="{{ url_for('admin.order_detail', order_id=o.order_id) }}" class="btn btn-sm btn-outline-primary">
+                        Xem
+                    </a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center text-muted">Không có đơn hàng nào.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

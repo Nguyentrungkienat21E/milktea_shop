@@ -1,0 +1,145 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Quản lý sản phẩm - Admin{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 style="color:#6f4e37;"><i class="bi bi-cup-straw"></i> Quản lý sản phẩm</h3>
+    <button class="btn" style="background-color:#6f4e37;color:#fff;" data-bs-toggle="modal" data-bs-target="#addProductModal">
+        <i class="bi bi-plus-circle"></i> Thêm sản phẩm
+    </button>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Ảnh</th><th>Tên sản phẩm</th><th>Danh mục</th><th>Giá</th><th>Hiển thị</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in products %}
+            <tr>
+                <td><img src="{{ url_for('static', filename='images/' + (p.image_url or 'no-image.png')) }}"
+                         style="width:50px;height:50px;object-fit:cover;border-radius:6px;"></td>
+                <td>{{ p.product_name }}</td>
+                <td>{{ p.category.category_name if p.category else "-" }}</td>
+                <td>{{ "{:,.0f}".format(p.price) }} đ</td>
+                <td>
+                    {% if p.is_active %}
+                        <span class="badge bg-success">Đang bán</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Đã ẩn</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editProductModal{{ p.product_id }}">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <a href="{{ url_for('admin.delete_product', product_id=p.product_id) }}"
+                       class="btn btn-sm btn-outline-danger"
+                       onclick="return confirm('Xóa sản phẩm này?');">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+            </tr>
+
+            <div class="modal fade" id="editProductModal{{ p.product_id }}" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form method="POST" action="{{ url_for('admin.edit_product', product_id=p.product_id) }}">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Sửa sản phẩm</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="mb-2">
+                                    <label class="form-label">Tên sản phẩm</label>
+                                    <input type="text" name="product_name" class="form-control" value="{{ p.product_name }}" required>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label">Mô tả</label>
+                                    <textarea name="description" class="form-control" rows="2">{{ p.description }}</textarea>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label">Giá (đ)</label>
+                                    <input type="number" step="1000" name="price" class="form-control" value="{{ p.price }}" required>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label">Tên file ảnh (trong static/images)</label>
+                                    <input type="text" name="image_url" class="form-control" value="{{ p.image_url }}">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label">Danh mục</label>
+                                    <select name="category_id" class="form-select">
+                                        <option value="">-- Không có --</option>
+                                        {% for c in categories %}
+                                        <option value="{{ c.category_id }}" {% if p.category_id == c.category_id %}selected{% endif %}>
+                                            {{ c.category_name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="form-check">
+                                    <input type="checkbox" name="is_active" class="form-check-input" id="active{{ p.product_id }}"
+                                           {% if p.is_active %}checked{% endif %}>
+                                    <label class="form-check-label" for="active{{ p.product_id }}">Hiển thị trên trang chủ</label>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="submit" class="btn" style="background-color:#6f4e37;color:#fff;">Lưu</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <tr><td colspan="6" class="text-center text-muted">Chưa có sản phẩm nào.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="modal fade" id="addProductModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('admin.add_product') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Thêm sản phẩm mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2">
+                        <label class="form-label">Tên sản phẩm</label>
+                        <input type="text" name="product_name" class="form-control" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Mô tả</label>
+                        <textarea name="description" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Giá (đ)</label>
+                        <input type="number" step="1000" name="price" class="form-control" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Tên file ảnh (trong static/images)</label>
+                        <input type="text" name="image_url" class="form-control" placeholder="vd: tra_sua.jpg">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Danh mục</label>
+                        <select name="category_id" class="form-select">
+                            <option value="">-- Không có --</option>
+                            {% for c in categories %}
+                            <option value="{{ c.category_id }}">{{ c.category_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn" style="background-color:#6f4e37;color:#fff;">Thêm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

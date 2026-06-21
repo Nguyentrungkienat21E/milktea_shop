@@ -1,0 +1,25 @@
+body {
+    background-color: #fdf6f0;
+}
+
+.product-card {
+    transition: transform 0.15s ease-in-out;
+    border: none;
+}
+
+.product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0.5rem 1rem rgba(0,0,0,.1) !important;
+}
+
+.navbar-brand i {
+    color: #ffe0b2;
+}
+
+.card-title {
+    min-height: 2.5em;
+}
+
+footer {
+    background-color: #fff;
+}

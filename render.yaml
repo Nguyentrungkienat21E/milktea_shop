@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: milktea-shop
+    env: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt && python init_db.py"
+    startCommand: "gunicorn app:app"
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: milktea-db
+          property: connectionString
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        value: admin123
+
+databases:
+  - name: milktea-db
+    databaseName: milktea_shop
+    plan: free

@@ -1,0 +1,88 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Thống kê - Admin{% endblock %}
+
+{% block admin_content %}
+<h3 class="mb-4" style="color:#6f4e37;"><i class="bi bi-speedometer2"></i> Tổng quan</h3>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-white shadow-sm" style="background-color:#6f4e37;">
+            <div class="card-body">
+                <h6>Tổng đơn hàng</h6>
+                <h3>{{ total_orders }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white shadow-sm" style="background-color:#a9746e;">
+            <div class="card-body">
+                <h6>Khách hàng</h6>
+                <h3>{{ total_users }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white shadow-sm" style="background-color:#8d6e63;">
+            <div class="card-body">
+                <h6>Sản phẩm</h6>
+                <h3>{{ total_products }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white shadow-sm" style="background-color:#d2691e;">
+            <div class="card-body">
+                <h6>Doanh thu</h6>
+                <h3>{{ "{:,.0f}".format(total_revenue) }} đ</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header">Top sản phẩm bán chạy</div>
+            <div class="card-body">
+                {% if top_products %}
+                <table class="table table-sm">
+                    <thead><tr><th>Sản phẩm</th><th>Số lượng bán</th></tr></thead>
+                    <tbody>
+                        {% for p in top_products %}
+                        <tr><td>{{ p.product_name }}</td><td>{{ p.total_qty }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted mb-0">Chưa có dữ liệu.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header">Đơn hàng gần đây</div>
+            <div class="card-body">
+                {% if recent_orders %}
+                <table class="table table-sm">
+                    <thead><tr><th>#</th><th>Khách hàng</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead>
+                    <tbody>
+                        {% for o in recent_orders %}
+                        <tr>
+                            <td><a href="{{ url_for('admin.order_detail', order_id=o.order_id) }}">#{{ o.order_id }}</a></td>
+                            <td>{{ o.user.full_name or o.user.username }}</td>
+                            <td>{{ "{:,.0f}".format(o.total_amount) }} đ</td>
+                            <td>{{ o.status_label }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted mb-0">Chưa có đơn hàng nào.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

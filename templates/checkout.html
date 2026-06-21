@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Đặt hàng - Milk Tea Shop{% endblock %}
+
+{% block content %}
+<h3 class="mb-4" style="color:#6f4e37;"><i class="bi bi-bag-check"></i> Xác nhận đặt hàng</h3>
+
+<div class="row">
+    <div class="col-md-7">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <h6 class="card-title">Thông tin sản phẩm</h6>
+                <table class="table table-sm">
+                    <thead>
+                        <tr><th>Sản phẩm</th><th>SL</th><th>Đơn giá</th><th>Tạm tính</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>
+                                {{ item.product.product_name }}
+                                {% if item.note %}<br><small class="text-muted">Ghi chú: {{ item.note }}</small>{% endif %}
+                            </td>
+                            <td>{{ item.quantity }}</td>
+                            <td>{{ "{:,.0f}".format(item.product.price) }} đ</td>
+                            <td>{{ "{:,.0f}".format(item.subtotal) }} đ</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="card-title">Thông tin giao hàng</h6>
+                <form method="POST" action="{{ url_for('user.checkout') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Địa chỉ giao hàng <span class="text-danger">*</span></label>
+                        <textarea name="shipping_address" class="form-control" rows="3" required>{{ current_user.address or '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ghi chú đơn hàng</label>
+                        <textarea name="note" class="form-control" rows="2" placeholder="Ví dụ: giao giờ hành chính..."></textarea>
+                    </div>
+
+                    <h5 class="mb-3">Tổng cộng: <span class="text-danger">{{ "{:,.0f}".format(total) }} đ</span></h5>
+
+                    <button type="submit" class="btn w-100" style="background-color:#6f4e37; color:#fff;">
+                        Xác nhận đặt hàng
+                    </button>
+                    <a href="{{ url_for('user.cart') }}" class="btn btn-outline-secondary w-100 mt-2">
+                        Quay lại giỏ hàng
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

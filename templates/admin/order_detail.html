@@ -1,0 +1,67 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Chi tiết đơn hàng #{{ order.order_id }} - Admin{% endblock %}
+
+{% block admin_content %}
+<a href="{{ url_for('admin.orders') }}" class="btn btn-sm btn-outline-secondary mb-3">
+    <i class="bi bi-arrow-left"></i> Quay lại
+</a>
+
+<h3 class="mb-4" style="color:#6f4e37;">Chi tiết đơn hàng #{{ order.order_id }}</h3>
+
+<div class="row">
+    <div class="col-md-7">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header">Sản phẩm</div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead><tr><th>Sản phẩm</th><th>SL</th><th>Đơn giá</th><th>Tạm tính</th></tr></thead>
+                    <tbody>
+                        {% for d in order.details %}
+                        <tr>
+                            <td>
+                                {{ d.product.product_name }}
+                                {% if d.note %}<br><small class="text-muted">Ghi chú: {{ d.note }}</small>{% endif %}
+                            </td>
+                            <td>{{ d.quantity }}</td>
+                            <td>{{ "{:,.0f}".format(d.price) }} đ</td>
+                            <td>{{ "{:,.0f}".format(d.subtotal) }} đ</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <h6 class="text-end text-danger">Tổng cộng: {{ "{:,.0f}".format(order.total_amount) }} đ</h6>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header">Thông tin khách hàng</div>
+            <div class="card-body">
+                <p class="mb-1"><strong>Tên:</strong> {{ order.user.full_name or order.user.username }}</p>
+                <p class="mb-1"><strong>Email:</strong> {{ order.user.email or "-" }}</p>
+                <p class="mb-1"><strong>SĐT:</strong> {{ order.user.phone or "-" }}</p>
+                <p class="mb-1"><strong>Địa chỉ giao hàng:</strong> {{ order.shipping_address }}</p>
+                {% if order.note %}<p class="mb-1"><strong>Ghi chú:</strong> {{ order.note }}</p>{% endif %}
+                <p class="mb-0"><strong>Ngày đặt:</strong> {{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header">Trạng thái đơn hàng</div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin.update_order_status', order_id=order.order_id) }}">
+                    <select name="status" class="form-select mb-2">
+                        {% for key, label in order.STATUS_LABELS.items() %}
+                        <option value="{{ key }}" {% if order.status == key %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn w-100" style="background-color:#6f4e37;color:#fff;">
+                        Cập nhật trạng thái
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
